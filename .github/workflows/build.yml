@@ -11,8 +11,9 @@ jobs:
           fetch-depth: 0
       - name: Unzip newest project zip
         run: |
-          f=$(git log --name-only --pretty=format: --diff-filter=AM -- '*.zip' | grep . | head -1)
+          f=$(git ls-files '*.zip' | while read -r z; do echo "$(git log -1 --format=%ct -- "$z")|$z"; done | sort -n | tail -1 | cut -d'|' -f2-)
           echo "Using: $f"
+          [ -n "$f" ] || { echo "No zip found in the repo"; exit 1; }
           unzip -q "$f" -d proj
       - uses: actions/setup-java@v4
         with:
